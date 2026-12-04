@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Gold Wallet</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        header {
+            background: #172c46;
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        main {
+            background: white;
+            padding: 25px;
+            margin-top: 25px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #172c46;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+
+        #totalUsers {
+            color: green;
+            font-weight: bold;
+        }
+
+        #errorMessage {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Digital Gold Wallet</h1>
+    <p>Welcome to your Digital Gold Wallet</p>
+</header>
+
+<main>
+
+    <h2>Registered Members</h2>
+
+    <p id="totalUsers">Loading users...</p>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Amount ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Amount</th>
+            <th>Address</th>
+            <th>Created At</th>
+        </tr>
+        </thead>
+
+        <tbody id="userTableBody"></tbody>
+    </table>
+
+    <p id="errorMessage"></p>
+
+</main>
+
+<script>
+
+    const apiUrl = "/users";
+
+    async function loadUsers() {
+
+        try {
+
+            const response = await fetch(apiUrl);
+
+            if (!response.ok) {
+                throw new Error("Unable to fetch users");
+            }
+
+            const users = await response.json();
+
+            const tableBody = document.getElementById("userTableBody");
+
+            document.getElementById("totalUsers").textContent =
+                "Total Members: " + users.length;
+
+            users.forEach(user => {
+
+                const row = document.createElement("tr");
+
+                const values = [
+                    user.amountId,
+                    user.name,
+                    user.email,
+                    user.amount,
+                    user.address,
+                    user.createdAt
+                ];
+
+                values.forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "";
+                    row.appendChild(cell);
+                });
+
+                tableBody.appendChild(row);
+
+            });
+
+        } catch (error) {
+
+            document.getElementById("errorMessage").textContent =
+                error.message;
+
+            console.error(error);
+
+        }
+    }
+
+    loadUsers();
+
+</script>
+
+</body>
+</html>
